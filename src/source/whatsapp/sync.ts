@@ -183,6 +183,7 @@ function parseUser(remote: string) {
 }
 
 function getUserId(args: { server: string; user: string }): number {
+  console.log('getUserId, args:', args)
   return seedRow(proxy.ws_user, {
     server: args.server,
     user: args.user,
@@ -192,6 +193,7 @@ function getUserId(args: { server: string; user: string }): number {
 export let syncChat = (chat: WChat & { groupMetadata?: GroupMetadata }) => {
   let user_id = getUserId(chat.id)
   let chat_row = find(proxy.ws_chat, { user_id })
+  console.log('syncChat, chat:', chat)
   let updates: Omit<WsChat, 'id' | 'user_id' | 'last_message_id'> = {
     name: chat.name,
     is_group: chat.isGroup,
@@ -215,12 +217,15 @@ export let syncChat = (chat: WChat & { groupMetadata?: GroupMetadata }) => {
   }
   let groupMetadata = chat.groupMetadata
   if (groupMetadata) {
+    console.log('group owner:', groupMetadata.owner)
+    console.log('group descOwner:', groupMetadata.descOwner)
+    console.log('group parentGroup:', groupMetadata.parentGroup)
     seedRow(
       proxy.ws_group,
       { group_user_id: user_id },
       {
         creation_time: groupMetadata.creation,
-        owner_user_id: getUserId(groupMetadata.owner),
+        owner_user_id: groupMetadata.owner ? getUserId(groupMetadata.owner) : null,
         subject: groupMetadata.subject,
         subject_time: groupMetadata.subjectTime,
         desc: groupMetadata.desc || null,
